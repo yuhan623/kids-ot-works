@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>童心感統與職能練習庫｜親師衛教單與特教巡迴紀錄工具</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              50: '#FDFCFA',
+              100: '#F7F5EE',
+              200: '#EFECE1',
+              300: '#E3DEC9',
+            },
+            sage: {
+              50: '#F2F6F2',
+              100: '#E2ECE2',
+              200: '#C5D9C6',
+              500: '#5C8263',
+              600: '#4B6E52',
+              700: '#3B5841',
+            },
+            ochre: {
+              100: '#F6EBD8',
+              500: '#B8833A',
+              600: '#9E6E2D',
+            },
+            ink: {
+              700: '#4A4944',
+              800: '#33322E',
+              900: '#1F1E1B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F7F5EE;
+      color: #33322E;
+      font-family: 'Noto Sans TC', 'Inter', sans-serif;
+    }
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F7F5EE;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D4CFC0;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B8B2A0;
+    }
+    /* 列印專用樣式 */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #print-area, #print-area * {
+        visibility: visible;
+      }
+      #print-area {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        padding: 24px !important;
+        box-shadow: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sage-100 selection:text-sage-700">
+
+  <!-- Toast 通知提示 -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 手機版頂部導覽列 -->
+  <header class="lg:hidden sticky top-0 z-30 bg-cream-50/95 backdrop-blur border-b border-cream-200 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-sage-500 text-white flex items-center justify-center shadow-sm">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <div>
+        <div class="font-bold text-ink-900 text-sm leading-tight">兒童職能與感統練習庫</div>
+        <div class="text-[11px] text-sage-600 font-medium">親師衛教單・特教巡迴紀錄</div>
+      </div>
+    </div>
+    <button onclick="toggleMobileSidebar()" class="p-2 rounded-xl border border-cream-200 bg-white text-ink-800 hover:bg-cream-100" aria-label="開啟選單">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    </button>
+  </header>
+
+  <!-- 手機版側邊欄遮罩 -->
+  <div id="mobile-overlay" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-ink-900/30 z-30 hidden lg:hidden"></div>
+
+  <div class="min-h-screen flex">
+    <!-- 左側固定側邊欄 -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-cream-50 border-r border-cream-200 flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0">
+      <div>
+        <!-- Brand Logo -->
+        <div class="p-5 border-b border-cream-200/70">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-sage-500 text-white flex items-center justify-center shadow-sm shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <h1 class="font-bold text-ink-900 text-[15px] leading-snug truncate">兒童職能與感統衛教</h1>
+              <p class="text-xs text-sage-600 font-medium truncate">居家練習卡・親師溝通單</p>
+            </div>
+          </div>
+          <!-- 目前治療師小標籤 -->
+          <div id="sidebar-therapist-badge" class="mt-3.5 px-3 py-2 rounded-xl bg-cream-100 border border-cream-200 text-xs text-ink-700 flex items-center justify-between">
+            <span class="truncate font-medium" id="badge-name">尚未設定治療師</span>
+            <span class="text-[11px] px-1.5 py-0.5 rounded bg-sage-100 text-sage-700 shrink-0 ml-1" id="badge-role">OT</span>
+          </div>
+        </div>
+
+        <!-- 導覽選單 -->
+        <nav class="p-3.5 space-y-1.5" id="main-nav">
+          <button onclick="navigateTo('home')" data-tab="home" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-ink-700 hover:bg-cream-100">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+            <span>首頁與治療師設定</span>
+          </button>
+
+          <button onclick="navigateTo('cases')" data-tab="cases" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-ink-700 hover:bg-cream-100">
+            <div class="flex items-center gap-3">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <span>個案與親師衛教單</span>
+            </div>
+            <span id="nav-case-count" class="text-xs px-2 py-0.5 rounded-full bg-cream-200 text-ink-700 font-semibold">0</span>
+          </button>
+
+          <button onclick="navigateTo('library')" data-tab="library" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-ink-700 hover:bg-cream-100">
+            <div class="flex items-center gap-3">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+              </svg>
+              <span>感統與練習項目庫</span>
+            </div>
+            <span id="nav-lib-count" class="text-xs px-2 py-0.5 rounded-full bg-cream-200 text-ink-700 font-semibold">24</span>
+          </button>
+
+          <button onclick="navigateTo('tips')" data-tab="tips" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-ink-700 hover:bg-cream-100">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+            </svg>
+            <span>親師溝通與策略速查</span>
+          </button>
+
+          <button onclick="navigateTo('backup')" data-tab="backup" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-ink-700 hover:bg-cream-100">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>設定與備份</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- 左下角本機隱私與備份提醒 -->
+      <div class="p-4 border-t border-cream-200 text-xs text-ink-700/80 leading-relaxed bg-cream-100/60">
+        <div class="flex items-start gap-2">
+          <svg class="w-4 h-4 text-sage-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <p>資料只存在這台電腦的瀏覽器，不會上傳雲端。請定期到「<button onclick="navigateTo('backup')" class="underline text-sage-700 font-medium hover:text-sage-500">設定與備份</button>」匯出保存。</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右側主內容區 -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
+
+      <!-- ==================== 分頁 1：首頁與治療師設定 ==================== -->
+      <section id="view-home" class="view-section space-y-6">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <h2 class="text-2xl font-bold text-ink-900">兒童職能治療與特教巡迴衛教工具</h2>
+            <p class="text-sm text-ink-700 mt-1">開始使用・設定個人抬頭與快速建立親師溝通練習單</p>
+          </div>
+        </div>
+
+        <!-- 歡迎與設定卡片 -->
+        <div class="bg-cream-50 rounded-2xl border border-cream-200 p-6 sm:p-8 shadow-sm max-w-3xl">
+          <h3 class="text-lg font-bold text-ink-900">歡迎使用！</h3>
+          <p class="text-sm text-ink-700 mt-2 leading-relaxed">
+            這是專為<strong class="text-ink-900">兒童職能治療師與特教巡迴老師</strong>設計的日常工作助手：幫孩子設定生活功能目標、從感統與動作練習庫挑選合適活動，一鍵產出<strong class="text-sage-700">「口語生活化、無艱深術語」的親師 LINE 衛教單</strong>，並同步整理好<strong class="text-ink-900">特教巡迴／服務紀錄摘要</strong>。所有資料皆安全保存在您的瀏覽器中。
+          </p>
+
+          <form id="therapist-form" onsubmit="saveTherapistProfile(event)" class="mt-6 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-ink-800 mb-1.5">您的姓名（印在衛教單與紀錄上）</label>
+                <input type="text" id="input-therapist-name" placeholder="例：陳治療師 / 王巡迴老師" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cream-300 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-sage-500/40 focus:border-sage-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-ink-800 mb-1.5">職稱</label>
+                <select id="input-therapist-role" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cream-300 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-sage-500/40 focus:border-sage-500">
+                  <option value="職能治療師">職能治療師</option>
+                  <option value="特教巡迴輔導教師">特教巡迴輔導教師</option>
+                  <option value="語言治療師">語言治療師</option>
+                  <option value="物理治療師">物理治療師</option>
+                  <option value="臨床心理師">臨床心理師</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-ink-800 mb-1.5">單位／治療所／巡迴團隊（選填）</label>
+                <input type="text" id="input-therapist-org" placeholder="例：樂親職能治療所 / 特教巡迴團隊" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cream-300 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-sage-500/40 focus:border-sage-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-ink-800 mb-1.5">聯絡方式／LINE ID（選填，印在衛教單末）</label>
+                <input type="text" id="input-therapist-contact" placeholder="例：官方LINE @abc1234 / 學校分機" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cream-300 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-sage-500/40 focus:border-sage-500" />
+              </div>
+            </div>
+
+            <div class="pt-3 flex flex-wrap items-center gap-3">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-semibold shadow-sm transition-colors">
+                儲存設定並前往個案工作區
+              </button>
+              <button type="button" onclick="loadDemoCaseAndGo()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-cream-100 text-ink-800 border border-cream-300 text-sm font-medium transition-colors">
+                先看模擬個案（小宇・注意力與前庭本體覺）
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- 三步驟工作流程導引卡片 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-5xl">
+          <div class="bg-cream-50 rounded-2xl border border-cream-200 p-5">
+            <div class="w-8 h-8 rounded-lg bg-sage-100 text-sage-700 font-bold text-sm flex items-center justify-center mb-3">1</div>
+            <h4 class="font-bold text-ink-900 text-sm">建立個案與生活功能目標</h4>
+            <p class="text-xs text-ink-700 mt-1.5 leading-relaxed">記錄孩子在教室或家裡卡關的真實時刻（如寫字容易累、下課收不回來），一鍵套用白話目標模板。</p>
+          </div>
+          <div class="bg-cream-50 rounded-2xl border border-cream-200 p-5">
+            <div class="w-8 h-8 rounded-lg bg-ochre-100 text-ochre-600 font-bold text-sm flex items-center justify-center mb-3">2</div>
+            <h4 class="font-bold text-ink-900 text-sm">挑選感統與動作練習卡</h4>
+            <p class="text-xs text-ink-700 mt-1.5 leading-relaxed">從 24+ 項居家與教室皆可執行的練習卡中勾選，自動帶出「怎麼玩」與「為什麼這樣做」的白話說明。</p>
+          </div>
+          <div class="bg-cream-50 rounded-2xl border border-cream-200 p-5">
+            <div class="w-8 h-8 rounded-lg bg-sage-100 text-sage-700 font-bold text-sm flex items-center justify-center mb-3">3</div>
+            <h4 class="font-bold text-ink-900 text-sm">一鍵複製 LINE 衛教單與紀錄</h4>
+            <p class="text-xs text-ink-700 mt-1.5 leading-relaxed">產出像面對面聊天般親切的親師 LINE 訊息，也可列印圖文衛教單，同時生成特教巡迴服務紀錄。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 分頁 2：個案與親師衛教單 ==================== -->
+      <section id="view-cases" class="view-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold text-ink-900">個案與親師衛教單</h2>
+            <p class="text-sm text-ink-700 mt-0.5">管理個案練習處方、產出白話 LINE 衛教單與特教服務紀錄</p>
+          </div>
+          <button onclick="openNewCaseModal()" class="px-4 py-2.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-semibold shadow-sm flex items-center gap-1.5 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>新增個案</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- 左側個案列表 -->
+          <div class="lg:col-span-4 space-y-3">
+            <div class="bg-cream-50 rounded-2xl border border-cream-200 p-4">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-ink-700 uppercase tracking-wider">個案清單</span>
+                <button onclick="loadDemoCaseAndGo()" class="text-xs text-sage-600 hover:text-sage-700 font-medium underline">載入模擬個案</button>
+              </div>
+              <div id="case-list-container" class="space-y-2">
+                <!-- 由 JS 動態渲染 -->
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側個案編輯與衛教單產出區 -->
+          <div id="case-workspace" class="lg:col-span-8 space-y-5">
+            <!-- 由 JS 動態渲染 -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 分頁 3：感統與練習項目庫 ==================== -->
+      <section id="view-library" class="view-section hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-baseline gap-2.5">
+            <h2 class="text-2xl font-bold text-ink-900">練習項目庫</h2>
+            <span id="library-stats-text" class="text-sm text-ink-700">24 項內建 + 0 項自訂</span>
+          </div>
+          <button onclick="openCustomExerciseModal()" class="px-4 py-2.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-semibold shadow-sm flex items-center gap-1.5 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>新增自訂項目</span>
+          </button>
+        </div>
+
+        <!-- 搜尋與雙層篩選膠囊列 -->
+        <div class="bg-cream-50 rounded-2xl border border-cream-200 p-4 space-y-3">
+          <!-- 第一排：搜尋框 + 場域篩選 -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative w-full sm:w-64">
+              <input type="text" id="lib-search-input" oninput="renderLibrary()" placeholder="搜尋動作、關鍵字（如：寫字、坐不住）" class="w-full pl-9 pr-3.5 py-2 rounded-full bg-white border border-cream-300 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-sage-500/40 focus:border-sage-500" />
+              <svg class="w-4 h-4 text-ink-700/60 absolute left-3.5 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+
+            <div id="filter-setting-pills" class="flex flex-wrap items-center gap-1.5">
+              <!-- 由 JS 渲染場域按鈕 -->
+            </div>
+          </div>
+
+          <!-- 第二排：能力分類篩選 -->
+          <div id="filter-category-pills" class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-cream-200/70">
+            <!-- 由 JS 渲染分類按鈕 -->
+          </div>
+        </div>
+
+        <p class="text-xs text-ink-700 px-1">點選卡片可查看完整「白話操作步驟」與「為什麼這樣做」說明，或直接點選按鈕加入目前個案的衛教單。</p>
+
+        <!-- 卡片網格 -->
+        <div id="library-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <!-- 由 JS 動態渲染 -->
+        </div>
+      </section>
+
+      <!-- ==================== 分頁 4：親師溝通與策略速查 ==================== -->
+      <section id="view-tips" class="view-section hidden space-y-5">
+        <div>
+          <h2 class="text-2xl font-bold text-ink-900">親師溝通與策略速查</h2>
+          <p class="text-sm text-ink-700 mt-0.5">把專業治療邏輯轉化為家長與老師「聽得懂、做得到」的生活白話策略</p>
+        </div>
+
+        <div class="bg-cream-50 rounded-2xl border border-cream-200 p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-ink-900">親師現場常見卡關・白話溝通與介入速查</h3>
+            <span class="text-xs text-ink-700 hidden sm:inline">點擊各卡片右上角可一鍵複製白話溝通話術</span>
+          </div>
+
+          <div id="tips-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- 由 JS 動態渲染 6 張速查卡 -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 分頁 5：設定與備份 ==================== -->
+      <section id="view-backup" class="view-section hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-ink-900">設定與資料備份</h2>
+          <p class="text-sm text-ink-700 mt-0.5">本工具採離線本機儲存，換電腦或清除瀏覽器快取前請先匯出備份</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl">
+          <!-- 匯出備份 -->
+          <div class="bg-cream-50 rounded-2xl border border-cream-200 p-6 space-y-3">
+            <div class="w-10 h-10 rounded-xl bg-sage-100 text-sage-700 flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+            </div>
+            <h3 class="font-bold text-ink-900 text-base">匯出備份檔案（JSON）</h3>
+            <p class="text-xs text-ink-700 leading-relaxed">將您的治療師個人設定、所有個案紀錄、已編排的衛教單，以及您自己新增的練習項目，打包下載成一份 JSON 檔案保存。</p>
+            <div class="pt-2">
+              <button onclick="exportBackupData()" class="px-4 py-2.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-semibold shadow-sm transition-colors">
+                下載備份檔案
+              </button>
+            </div>
+          </div>
+
+          <!-- 匯入還原 -->
+          <div class="bg-cream-50 rounded-2xl border border-cream-200 p-6 space-y-3">
+            <div class="w-10 h-10 rounded-xl bg-ochre-100 text-ochre-600 flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+            </div>
+            <h3 class="font-bold text-ink-900 text-base">從備份檔案還原</h3>
+            <p class="text-xs text-ink-700 leading-relaxed">選取先前匯出的 `.json` 備份檔，即可將個案資料與自訂練習項目完整匯入這台電腦的瀏覽器中。</p>
+            <div class="pt-2">
+              <label class="inline-flex items-center px-4 py-2.5 rounded-xl bg-white hover:bg-cream-100 text-ink-800 border border-cream-300 text-sm font-medium cursor-pointer transition-colors">
+                <span>選擇備份檔案匯入</span>
+                <input type="file" accept=".json" onchange="importBackupData(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 重置資料區塊 -->
+        <div class="bg-cream-50 rounded-2xl border border-cream-200 p-6 max-w-4xl flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h4 class="font-bold text-ink-900 text-sm">重置為預設示範資料</h4>
+            <p class="text-xs text-ink-700 mt-1">若想清空測試資料並重新載入內建示範個案「小宇」，可點擊右側按鈕（建議先匯出備份）。</p>
+          </div>
+          <button onclick="confirmResetDemo()" class="px-4 py-2 rounded-xl bg-white hover:bg-red-50 text-red-700 border border-red-200 text-xs font-semibold transition-colors">
+            重置示範狀態
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== Modal 1：練習項目詳情檢視 ==================== -->
+  <div id="exercise-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink-900/40 backdrop-blur-xs">
+    <div class="bg-cream-50 rounded-2xl border border-cream-200 max-w-lg w-full overflow-hidden shadow-xl animate-fade-in">
+      <div id="modal-exercise-svg" class="w-full h-52 bg-cream-100 flex items-center justify-center border-b border-cream-200 relative">
+        <!-- SVG 插畫 -->
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5 mb-1.5" id="modal-exercise-badges"></div>
+            <h3 id="modal-exercise-title" class="text-xl font-bold text-ink-900"></h3>
+          </div>
+          <button onclick="closeModal('exercise-detail-modal')" class="p-1.5 rounded-lg text-ink-700 hover:bg-cream-200">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="space-y-3 text-sm">
+          <div class="bg-white rounded-xl p-3.5 border border-cream-200">
+            <div class="text-xs font-bold text-sage-700 mb-1">怎麼跟孩子一起玩（白話步驟）</div>
+            <p id="modal-exercise-steps" class="text-ink-800 leading-relaxed whitespace-pre-line"></p>
+          </div>
+          <div class="bg-cream-100/80 rounded-xl p-3.5 border border-cream-200">
+            <div class="text-xs font-bold text-ochre-600 mb-1">為什麼這樣做（給家長與老師的觀察重點）</div>
+            <p id="modal-exercise-why" class="text-ink-800 leading-relaxed"></p>
+          </div>
+          <div class="flex items-center justify-between text-xs text-ink-700 px-1">
+            <span>建議頻率：<strong id="modal-exercise-freq" class="text-ink-900"></strong></span>
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-cream-200">
+          <button onclick="closeModal('exercise-detail-modal')" class="px-4 py-2 rounded-xl bg-white border border-cream-300 text-sm text-ink-800 hover:bg-cream-100">關閉</button>
+          <button id="modal-add-to-case-btn" class="px-4 py-2 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-semibold shadow-sm">
+            ＋ 加入目前個案衛教單
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 2：新增個案 ==================== -->
+  <div id="new-case-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink-900/40 backdrop-blur-xs">
+    <div class="bg-cream-50 rounded-2xl border border-cream-200 max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-ink-900">新增服務個案</h3>
+        <button onclick="closeModal('new-case-modal')" class="p-1.5 rounded-lg text-ink-700 hover:bg-cream-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form onsubmit="createNewCase(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-ink-800 mb-1">孩子小名／姓名 *</label>
+          <input type="text" id="new-case-name" required placeholder="例：小宇 / 樂樂" class="w-full px-3.5 py-2 rounded-xl bg-white border border-cream-300 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-ink-800 mb-1">年齡／年級</label>
+            <input type="text" id="new-case-age" placeholder="例：大班 / 小二" class="w-full px-3.5 py-2 rounded-xl bg-white border border-cream-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-ink-800 mb-1">主要溝通對象</label>
+            <select id="new-case-audience" class="w-full px-3.5 py-2 rounded-xl bg-white border border-cream-300 text-sm">
+              <option value="爸媽與家人">爸媽與家人</option>
+              <option value="班級導師與科任老師">班級導師與科任老師</option>
+              <option value="爸媽與學校老師（親師共用）">爸媽與學校老師（親師共用）</option>
+              <option value="安親班／課後照顧老師">安親班／課後照顧老師</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-ink-800 mb-1.5">主要關注面向（可複選）</label>
+          <div class="flex flex-wrap gap-1.5" id="new-case-tags">
+            <label class="cursor-pointer"><input type="checkbox" value="感覺統合調節" class="peer hidden" checked /><span class="inline-block px-3 py-1 rounded-full text-xs border border-cream-300 bg-white peer-checked:bg-sage-500 peer-checked:text-white peer-checked:border-sage-500">感覺統合調節</span></label>
+            <label class="cursor-pointer"><input type="checkbox" value="注意力與執行功能" class="peer hidden" /><span class="inline-block px-3 py-1 rounded-full text-xs border border-cream-300 bg-white peer-checked:bg-sage-500 peer-checked:text-white peer-checked:border-sage-500">注意力與執行功能</span></label>
+            <label class="cursor-pointer"><input type="checkbox" value="精細動作與書寫" class="peer hidden" /><span class="inline-block px-3 py-1 rounded-full text-xs border border-cream-300 bg-white peer-checked:bg-sage-500 peer-checked:text-white peer-checked:border-sage-500">精細動作與書寫</span></label>
+            <label class="cursor-pointer"><input type="checkbox" value="情緒與活動轉換" class="peer hidden" /><span class="inline-block px-3 py-1 rounded-full text-xs border border-cream-300 bg-white peer-checked:bg-sage-500 peer-checked:text-white peer-checked:border-sage-500">情緒與活動轉換</span></label>
+            <label class="cursor-pointer"><input type="checkbox" value="生活自理" class="peer hidden" /><span class="inline-block px-3 py-1 rounded-full text-xs border border-cream-300 bg-white peer-checked:bg-sage-500 peer-checked:text-white peer-checked:border-sage-500">生活自理</span></label>
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('new-case-modal')" class="px-4 py-2 rounded-xl bg-white border border-cream-300 text-sm">取消</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-semibold">建立個案</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 3：新增自訂練習項目 ==================== -->
+  <div id="custom-exercise-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink-900/40 backdrop-blur-xs">
+    <div class="bg-cream-50 rounded-2xl border border-cream-200 max-w-lg w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-ink-900">新增自訂練習項目</h3>
+        <button onclick="closeModal('custom-exercise-modal')" class="p-1.5 rounded-lg text-ink-700 hover:bg-cream-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form onsubmit="saveCustomExercise(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-ink-800 mb-1">活動名稱 *</label>
+          <input type="text" id="custom-ex-title" required placeholder="例：桌子俯臥撐（海豹走路）" class="w-full px-3.5 py-2 rounded-xl bg-white border border-cream-300 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-ink-800 mb-1">適用場域</label>
+            <select id="custom-ex-setting" class="w-full px-3.5 py-2 rounded-xl bg-white border border-cream-300 text-sm">
+              <option value="居家客廳/書桌">居家客廳/書桌</option>
+              <option value="學校教室/操場">學校教室/操場</option>
+              <option value="睡前/情緒安撫">睡前/情緒安撫</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-ink-800 mb-1">能力分類</label>
+            <select id="custom-ex-category" class="w-full px-3.5 py-2 rounded-xl bg-white border border-cream-300 text-sm">
+              <option value="前庭與本體覺">前庭與本體覺</option>
+              <option value="觸覺與口腔調節">觸覺與口腔調節</option>
+              <option value="精細動作與運筆">精細動作與運筆</option>
+              <option value="注意力與執行功能">注意力與執行功能</option>
+              <option value="視覺知覺與手眼協調">視覺知覺與手眼協調</option>
+              <option value="生活自理與情緒轉換">生活自理與情緒轉換</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-ink-800 mb-1">怎麼跟孩子玩（白話步驟） *</label>
+          <textarea id="custom-ex-steps" rows="3" required placeholder="寫下具體、生活化的操作步驟，讓家長或老師一看就會做..." class="w-full px-3.5 py-2 rounded-xl bg-white border border-cream-300 text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-ink-800 mb-1">為什麼這樣做（貼心小提醒）</label>
+          <textarea id="custom-ex-why" rows="2" placeholder="用白話解釋這個遊戲對孩子的幫助，例如：幫身體充飽穩定的力量，寫功課比較坐得住。" class="w-full px-3.5 py-2 rounded-xl bg-white border border-cream-300 text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-ink-800 mb-1">建議頻率／時間</label>
+          <input type="text" id="custom-ex-freq" value="每天 1～2 次，每次約 3～5 分鐘" class="w-full px-3.5 py-2 rounded-xl bg-white border border-cream-300 text-sm" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('custom-exercise-modal')" class="px-4 py-2 rounded-xl bg-white border border-cream-300 text-sm">取消</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-semibold">儲存至項目庫</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 4：親師衛教單預覽與列印 / LINE 複製 ==================== -->
+  <div id="handout-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink-900/50 backdrop-blur-xs">
+    <div class="bg-cream-50 rounded-2xl border border-cream-200 max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- 頂部工具列 -->
+      <div class="px-6 py-4 bg-white border-b border-cream-200 flex flex-wrap items-center justify-between gap-2 no-print">
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-ink-900 text-base">親師衛教單預覽</span>
+          <span class="text-xs px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-700 font-medium">白話生活化版本</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="copyActiveCaseLineText()" class="px-3.5 py-2 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-xs font-semibold flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+            <span>一鍵複製 LINE 訊息</span>
+          </button>
+          <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-cream-100 text-ink-800 border border-cream-300 text-xs font-semibold flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>列印 / 存成 PDF</span>
+          </button>
+          <button onclick="closeModal('handout-preview-modal')" class="p-1.5 rounded-lg text-ink-700 hover:bg-cream-200">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 可列印衛教單內容區 -->
+      <div id="print-area" class="p-6 sm:p-8 overflow-y-auto bg-white space-y-6">
+        <!-- 由 JS 動態填入精緻衛教單版面 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JavaScript 邏輯與資料庫 ==================== -->
+  <script>
+    // 1. SVG 矢量插畫產生器（溫暖童趣醫療插畫風格）
+    function getIllustrationSVG(type) {
+      const bg = `<rect width="320" height="190" fill="#F4F1E8"/>
+                  <rect x="0" y="152" width="320" height="38" fill="#E6E1D3"/>
+                  <circle cx="275" cy="36" r="18" fill="#E2ECE2"/>`;
+      const shapes = {
+        pushwall: `${bg}
+          <rect x="235" y="20" width="16" height="132" rx="3" fill="#D5CEBC"/>
+          <circle cx="175" cy="64" r="14" fill="#E8B89A"/>
+          <path d="M162 82 Q175 78 188 84 L182 122 L156 122 Z" fill="#5C8263"/>
+          <path d="M184 88 L235 82" stroke="#E8B89A" stroke-width="8" stroke-linecap="round"/>
+          <path d="M162 122 L145 152 M178 122 L172 152" stroke="#4A4944" stroke-width="8" stroke-linecap="round"/>`,
+        wheelbarrow: `${bg}
+          <circle cx="110" cy="118" r="12" fill="#E8B89A"/>
+          <path d="M122 115 L178 100 L182 114 L124 126 Z" fill="#5C8263"/>
+          <path d="M114 126 L108 152" stroke="#E8B89A" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="212" cy="68" r="13" fill="#E8B89A"/>
+          <path d="M202 84 L222 84 L224 122 L200 122 Z" fill="#B8833A"/>
+          <path d="M204 92 L180 105" stroke="#E8B89A" stroke-width="7" stroke-linecap="round"/>
+          <path d="M206 122 L204 152 M218 122 L222 152" stroke="#4A4944" stroke-width="7" stroke-linecap="round"/>`,
+        burrito: `${bg}
+          <ellipse cx="160" cy="134" rx="85" ry="22" fill="#C5D9C6"/>
+          <ellipse cx="160" cy="130" rx="76" ry="17" fill="#5C8263"/>
+          <circle cx="96" cy="126" r="13" fill="#E8B89A"/>
+          <path d="M91 124 Q95 127 99 124" stroke="#4A4944" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M135 104 Q160 95 185 104" stroke="#B8833A" stroke-width="3" fill="none" stroke-dasharray="4 4"/>`,
+        chairpush: `${bg}
+          <rect x="132" y="102" width="56" height="10" rx="3" fill="#B8833A"/>
+          <path d="M138 112 L138 152 M182 112 L182 152" stroke="#9E6E2D" stroke-width="5"/>
+          <circle cx="160" cy="64" r="13" fill="#E8B89A"/>
+          <rect x="146" y="80" width="28" height="26" rx="6" fill="#5C8263"/>
+          <path d="M146 88 L136 104 M174 88 L184 104" stroke="#E8B89A" stroke-width="6" stroke-linecap="round"/>
+          <path d="M150 106 L146 144 M170 106 L174 144" stroke="#4A4944" stroke-width="7" stroke-linecap="round"/>`,
+        carrybook: `${bg}
+          <circle cx="160" cy="56" r="14" fill="#E8B89A"/>
+          <rect x="144" y="74" width="32" height="44" rx="8" fill="#5C8263"/>
+          <rect x="140" y="88" width="40" height="16" rx="3" fill="#B8833A"/>
+          <path d="M144 82 L140 96 M176 82 L180 96" stroke="#E8B89A" stroke-width="6" stroke-linecap="round"/>
+          <path d="M152 118 L148 152 M168 118 L174 152" stroke="#4A4944" stroke-width="7" stroke-linecap="round"/>`,
+        animalwalk: `${bg}
+          <circle cx="115" cy="108" r="12" fill="#E8B89A"/>
+          <path d="M126 112 Q155 102 182 115" stroke="#5C8263" stroke-width="18" stroke-linecap="round"/>
+          <path d="M128 120 L122 152 M142 120 L146 152 M172 122 L168 152 M184 122 L192 152" stroke="#4A4944" stroke-width="6" stroke-linecap="round"/>`,
+        tactilebox: `${bg}
+          <rect x="115" y="96" width="90" height="48" rx="8" fill="#B8833A"/>
+          <circle cx="140" cy="96" r="7" fill="#E2ECE2"/>
+          <circle cx="160" cy="94" r="8" fill="#FDFCFA"/>
+          <circle cx="180" cy="96" r="7" fill="#E2ECE2"/>
+          <circle cx="160" cy="54" r="13" fill="#E8B89A"/>
+          <path d="M148 72 L144 96 M172 72 L176 96" stroke="#E8B89A" stroke-width="6" stroke-linecap="round"/>`,
+        strawblow: `${bg}
+          <circle cx="122" cy="78" r="14" fill="#E8B89A"/>
+          <path d="M136 82 L192 98" stroke="#5C8263" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="206" cy="102" r="9" fill="#B8833A"/>
+          <path d="M222 96 L234 96 M220 106 L232 108" stroke="#5C8263" stroke-width="2.5" stroke-linecap="round"/>`,
+        chew: `${bg}
+          <circle cx="160" cy="84" r="24" fill="#E8B89A"/>
+          <path d="M150 92 Q160 100 170 92" stroke="#4A4944" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <rect x="172" y="88" width="26" height="10" rx="5" fill="#5C8263"/>
+          <circle cx="151" cy="78" r="2.5" fill="#4A4944"/>
+          <circle cx="169" cy="78" r="2.5" fill="#4A4944"/>`,
+        brush: `${bg}
+          <path d="M110 105 Q160 95 210 108" stroke="#E8B89A" stroke-width="18" stroke-linecap="round"/>
+          <rect x="142" y="76" width="36" height="16" rx="5" fill="#5C8263"/>
+          <path d="M146 92 L146 98 M154 92 L154 98 M162 92 L162 98 M170 92 L170 98" stroke="#B8833A" stroke-width="2.5"/>`,
+        clothespin: `${bg}
+          <circle cx="160" cy="95" r="34" fill="#FDFCFA" stroke="#B8833A" stroke-width="4"/>
+          <rect x="155" y="48" width="10" height="22" rx="2" fill="#5C8263"/>
+          <rect x="195" y="90" width="22" height="10" rx="2" fill="#5C8263"/>
+          <rect x="103" y="90" width="22" height="10" rx="2" fill="#5C8263"/>
+          <rect x="155" y="120" width="10" height="22" rx="2" fill="#5C8263"/>`,
+        coin: `${bg}
+          <rect x="130" y="88" width="60" height="58" rx="10" fill="#5C8263"/>
+          <rect x="148" y="96" width="24" height="4" rx="2" fill="#1F1E1B"/>
+          <circle cx="160" cy="74" r="9" fill="#B8833A"/>
+          <path d="M168 54 L162 70" stroke="#E8B89A" stroke-width="7" stroke-linecap="round"/>`,
+        playdough: `${bg}
+          <ellipse cx="160" cy="124" rx="48" ry="18" fill="#5C8263"/>
+          <circle cx="145" cy="116" r="6" fill="#B8833A"/>
+          <circle cx="165" cy="120" r="6" fill="#FDFCFA"/>
+          <circle cx="176" cy="112" r="5" fill="#B8833A"/>
+          <path d="M126 78 L142 110 M194 78 L178 110" stroke="#E8B89A" stroke-width="8" stroke-linecap="round"/>`,
+        pencilgrip: `${bg}
+          <rect x="95" y="132" width="130" height="14" rx="3" fill="#FDFCFA"/>
+          <path d="M142 126 L186 76" stroke="#B8833A" stroke-width="8" stroke-linecap="round"/>
+          <polygon points="142,126 135,133 147,131" fill="#4A4944"/>
+          <circle cx="155" cy="108" r="9" fill="#E8B89A"/>`,
+        scissors: `${bg}
+          <path d="M105 112 Q160 92 215 112" stroke="#5C8263" stroke-width="3" stroke-dasharray="6 5" fill="none"/>
+          <circle cx="182" cy="84" r="9" fill="none" stroke="#B8833A" stroke-width="4"/>
+          <circle cx="196" cy="102" r="9" fill="none" stroke="#B8833A" stroke-width="4"/>
+          <path d="M175 91 L148 106 M188 98 L152 112" stroke="#4A4944" stroke-width="3.5" stroke-linecap="round"/>`,
+        checklist: `${bg}
+          <rect x="115" y="42" width="90" height="106" rx="10" fill="#FDFCFA" stroke="#D5CEBC" stroke-width="2"/>
+          <rect x="132" y="64" width="14" height="14" rx="3" fill="#5C8263"/>
+          <path d="M135 71 L138 74 L143 67" stroke="white" stroke-width="2" fill="none"/>
+          <line x1="154" y1="71" x2="190" y2="71" stroke="#4A4944" stroke-width="3" stroke-linecap="round"/>
+          <rect x="132" y="90" width="14" height="14" rx="3" fill="#5C8263"/>
+          <path d="M135 97 L138 100 L143 93" stroke="white" stroke-width="2" fill="none"/>
+          <line x1="154" y1="97" x2="185" y2="97" stroke="#4A4944" stroke-width="3" stroke-linecap="round"/>
+          <rect x="132" y="116" width="14" height="14" rx="3" stroke="#B8833A" stroke-width="2" fill="none"/>
+          <line x1="154" y1="123" x2="188" y2="123" stroke="#B8833A" stroke-width="3" stroke-linecap="round"/>`,
+        timer: `${bg}
+          <circle cx="160" cy="95" r="44" fill="#FDFCFA" stroke="#5C8263" stroke-width="5"/>
+          <path d="M160 95 L160 62 A33 33 0 0 1 190 108 Z" fill="#B8833A" opacity="0.8"/>
+          <circle cx="160" cy="95" r="4" fill="#33322E"/>`,
+        deskclear: `${bg}
+          <rect x="90" y="112" width="140" height="12" rx="3" fill="#B8833A"/>
+          <rect x="108" y="88" width="26" height="24" rx="3" fill="#5C8263"/>
+          <rect x="184" y="86" width="16" height="26" rx="3" fill="#C5D9C6"/>
+          <path d="M148 94 L172 94" stroke="#5C8263" stroke-width="3" stroke-dasharray="4 4"/>`,
+        balloon: `${bg}
+          <ellipse cx="160" cy="64" rx="18" ry="22" fill="#B8833A"/>
+          <path d="M160 86 Q156 96 162 104" stroke="#B8833A" stroke-width="2" fill="none"/>
+          <circle cx="132" cy="110" r="12" fill="#E8B89A"/>
+          <path d="M142 104 L154 88" stroke="#E8B89A" stroke-width="6" stroke-linecap="round"/>`,
+        maze: `${bg}
+          <rect x="108" y="48" width="104" height="94" rx="8" fill="#FDFCFA" stroke="#D5CEBC" stroke-width="2"/>
+          <path d="M124 68 H188 V94 H134 V120 H194" stroke="#5C8263" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="124" cy="68" r="5" fill="#B8833A"/>
+          <circle cx="194" cy="120" r="5" fill="#5C8263"/>`,
+        catchball: `${bg}
+          <circle cx="160" cy="68" r="14" fill="#B8833A"/>
+          <circle cx="115" cy="94" r="12" fill="#E8B89A"/>
+          <circle cx="205" cy="94" r="12" fill="#E8B89A"/>
+          <path d="M126 102 L144 92 M194 102 L176 92" stroke="#E8B89A" stroke-width="6" stroke-linecap="round"/>`,
+        breathing: `${bg}
+          <circle cx="160" cy="84" r="22" fill="#E8B89A"/>
+          <path d="M151 82 Q155 79 159 82 M163 82 Q167 79 171 82" stroke="#4A4944" stroke-width="2" fill="none"/>
+          <circle cx="198" cy="96" r="14" fill="#C5D9C6"/>
+          <path d="M188 96 Q198 86 208 96" stroke="#5C8263" stroke-width="2" fill="none"/>`,
+        socks: `${bg}
+          <rect x="115" y="106" width="90" height="14" rx="4" fill="#B8833A"/>
+          <circle cx="160" cy="68" r="13" fill="#E8B89A"/>
+          <path d="M148 84 L172 84 L174 108 L146 108 Z" fill="#5C8263"/>
+          <path d="M152 108 L144 134 L132 134" stroke="#C5D9C6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`,
+        emotioncard: `${bg}
+          <rect x="110" y="64" width="44" height="62" rx="8" fill="#C5D9C6"/>
+          <circle cx="132" cy="90" r="12" fill="#FDFCFA"/>
+          <path d="M127 92 Q132 97 137 92" stroke="#5C8263" stroke-width="2.5" fill="none"/>
+          <rect x="166" y="64" width="44" height="62" rx="8" fill="#F6EBD8"/>
+          <circle cx="188" cy="90" r="12" fill="#FDFCFA"/>
+          <path d="M183 95 Q188 90 193 95" stroke="#B8833A" stroke-width="2.5" fill="none"/>`
+      };
+      return `<svg viewBox="0 0 320 190" class="w-full h-full object-cover">${shapes[type] || shapes.pushwall}</svg>`;
+    }
+
+    // 2. 內建 24 張專業兒童職能／感統／特教練習卡資料庫
+    const BUILTIN_EXERCISES = [
+      {
+        id: 'ex-01',
+        title: '推牆壁大力士',
+        setting: '學校教室/操場',
+        category: '前庭與本體覺',
+        badge: '教室可做',
+        svgType: 'pushwall',
+        steps: '1. 請孩子雙腳一前一後站好，雙手掌心貼在教室或走廊的牆壁上。\n2. 想像牆壁快要倒下來了，用力推牆壁撐住 10 秒鐘，嘴巴一起大聲數到 10。\n3. 休息 5 秒再推一次，重複 3～5 回。',
+        why: '透過手掌與肩膀用力推的「重壓感」，幫大腦踩煞車、安定浮躁的情緒，非常適合上課坐不住或下課玩太嗨收不回來時使用。',
+        freq: '上課前或寫功課前 2 分鐘'
+      },
+      {
+        id: 'ex-02',
+        title: '小推車散步',
+        setting: '居家客廳/書桌',
+        category: '前庭與本體覺',
+        badge: '親子互動',
+        svgType: 'wheelbarrow',
+        steps: '1. 孩子雙手撐在地板或軟墊上，大人在後方輕輕扶住孩子的大腿（年紀小或力量不夠可扶在骨盆／腰部）。\n2. 孩子用手掌一步一步往前爬行 3～5 公尺去拿前方的玩具或拼圖。\n3. 每次爬 2～3 趟即可，注意不要讓肚子塌下去。',
+        why: '手腕與肩膀承重能快速提供本體覺輸入，同時練好上肢與核心穩定度，寫字時手腕才不會懸空或容易痠。',
+        freq: '每天晚餐後遊戲 3～5 分鐘'
+      },
+      {
+        id: 'ex-03',
+        title: '捲壽司／熱狗堡抱抱',
+        setting: '睡前/情緒安撫',
+        category: '前庭與本體覺',
+        badge: '情緒降溫',
+        svgType: 'burrito',
+        steps: '1. 把大浴巾或薄棉被平鋪在床上，請孩子躺在一端（頭要露在外面喔！）。\n2. 像包壽司一樣把孩子慢慢捲起來，大人雙手隔著被子均勻地輕壓孩子的肩膀、背部與大腿（就像塗美乃滋跟番茄醬）。\n3. 問問孩子力道夠不夠，停留 15～30 秒後再慢慢滾出來。',
+        why: '全身均勻的深層觸壓覺能讓緊繃的神經系統放鬆下來，特別適合情緒快要爆發、或是睡前翻來覆去靜不下來的孩子。',
+        freq: '睡前或情緒激動時 3～5 分鐘'
+      },
+      {
+        id: 'ex-04',
+        title: '椅子撐起小火箭',
+        setting: '學校教室/操場',
+        category: '前庭與本體覺',
+        badge: '教室可做',
+        svgType: 'chairpush',
+        steps: '1. 坐在椅子上，雙手抓緊椅子兩側的邊緣。\n2. 手臂用力往下撐，把屁股抬離開椅面 3～5 公分，像小火箭準備發射一樣撐住 5 秒鐘。\n3. 慢慢坐回來，連續做 5 次。',
+        why: '不離開座位就能偷偷幫身體補充本體覺！老師發現孩子開始扭來扭去或分心時，可以給個暗號請他做 5 下小火箭。',
+        freq: '上課寫字中間休息 1 分鐘'
+      },
+      {
+        id: 'ex-05',
+        title: '小小搬運工（搬書／提水壺）',
+        setting: '學校教室/操場',
+        category: '前庭與本體覺',
+        badge: '教室可做',
+        svgType: 'carrybook',
+        steps: '1. 請孩子幫忙把一疊作業簿抱到講台，或幫忙提裝滿水的水壺、搬小椅子。\n2. 重量以「需要雙手抱穩、但不會太吃力或憋氣」為原則。\n3. 完成後給孩子一個明確的肯定：「謝謝你幫忙，搬得好穩！」',
+        why: '讓孩子有正當理由起來走動並承受適度重量，既能消耗多餘精力、穩定情緒，又能建立在班上的成就感。',
+        freq: '下課或轉換課堂時 1～2 次'
+      },
+      {
+        id: 'ex-06',
+        title: '動物模仿爬行（熊爬／螃蟹走）',
+        setting: '居家客廳/書桌',
+        category: '前庭與本體覺',
+        badge: '核心穩定',
+        svgType: 'animalwalk',
+        steps: '1. 大熊爬：手掌與腳掌著地、屁股翹高（膝蓋不碰地），在客廳地板學大熊慢慢走。\n2. 螃蟹走：屁股抬離地面，手腳一起橫著走去撿地上的積木。\n3. 每次玩 2 分鐘，比看看誰走得最穩不出聲音。',
+        why: '四肢撐地移動能同時整合前庭平衡與全身肌肉協調，改善孩子趴在桌上寫字、走路容易跌倒或姿勢軟趴趴的狀況。',
+        freq: '每天放學回家 3～5 分鐘'
+      },
+      {
+        id: 'ex-07',
+        title: '神秘百寶箱摸摸樂',
+        setting: '居家客廳/書桌',
+        category: '觸覺與口腔調節',
+        badge: '觸覺減敏',
+        svgType: 'tactilebox',
+        steps: '1. 在不透明的盒子或布袋裡放入紅豆、綠豆或通心麵，藏進 3～5 個孩子熟悉的小玩具（如小車子、積木）。\n2. 請孩子不看裡面，伸手進去用手指摸一摸、找出指定的寶物。\n3. 若孩子一開始不敢伸手，可先用湯匙挖，慢慢再換成手指。',
+        why: '透過好玩的尋寶遊戲讓手掌接觸不同材質，幫助大腦習慣各種觸覺刺激，減少對新材質、黏土或洗手洗臉的抗拒。',
+        freq: '每週 3～4 次，每次 5 分鐘'
+      },
+      {
+        id: 'ex-08',
+        title: '吸管吹球大作戰',
+        setting: '居家客廳/書桌',
+        category: '觸覺與口腔調節',
+        badge: '專注呼吸',
+        svgType: 'strawblow',
+        steps: '1. 在餐桌兩端用積木排出球門，放一顆乒乓球或揉成團的衛生紙球。\n2. 孩子拿粗吸管，用嘴巴吸氣後慢慢吹氣，把球吹進對方的球門裡。\n3. 提醒孩子用「慢慢吹」而不是用力噴口水，比賽看誰吹得準。',
+        why: '深吸慢吐能穩定自律神經、延長專注時間，同時訓練口腔周圍肌肉控制，對容易流口水、說話含糊或愛咬東西的孩子很有幫助。',
+        freq: '每天 3～5 分鐘'
+      },
+      {
+        id: 'ex-09',
+        title: '安全咀嚼與脆脆點心時間',
+        setting: '學校教室/操場',
+        category: '觸覺與口腔調節',
+        badge: '教室可做',
+        svgType: 'chew',
+        steps: '1. 在點心時間或寫功課前，準備需要咀嚼的食物，例如：小胡蘿蔔條、蘋果片、芭樂、蒟蒻條或蘇打餅乾。\n2. 引導孩子慢慢咬碎再吞下；在學校則可使用專用的無毒矽膠咬咬項鍊或吸管水壺。\n3. 避免在孩子情緒大哭時強塞食物。',
+        why: '嘴巴咬合的動作能提供很強的本體覺與觸覺安撫，減少孩子上課咬衣領、咬鉛筆或無意識發出聲音的替代行為。',
+        freq: '點心時間或需要專注前'
+      },
+      {
+        id: 'ex-10',
+        title: '手腳刷刷體操（深壓觸覺按摩）',
+        setting: '睡前/情緒安撫',
+        category: '觸覺與口腔調節',
+        badge: '睡前儀式',
+        svgType: 'brush',
+        steps: '1. 使用軟毛沐浴刷、矽膠洗臉刷或乾淨的乾毛巾。\n2. 從孩子的肩膀往手腕方向，穩穩地、有力量地往下刷（避免輕飄飄搔癢的力道），雙手、雙腳與背部各刷 5～10 下。\n3. 刷完後用雙手在關節處輕壓 3 下收尾。',
+        why: '穩定且有方向性的深壓刷拭能降低觸覺防衛（例如討厭剪指甲、討厭洗頭或被同學碰到就生氣），也是很好的睡前安撫儀式。',
+        freq: '每天洗澡後或睡前 3 分鐘'
+      },
+      {
+        id: 'ex-11',
+        title: '曬衣夾太陽公公',
+        setting: '居家客廳/書桌',
+        category: '精細動作與運筆',
+        badge: '握筆準備',
+        svgType: 'clothespin',
+        steps: '1. 剪一張圓形厚紙板當作太陽公公的臉，準備 8～10 個木頭或塑膠曬衣夾。\n2. 請孩子用「大拇指＋食指＋中指」捏開曬衣夾，夾在圓紙板邊緣當作太陽光芒。\n3. 夾好後再請孩子一個一個捏開收進盒子裡。',
+        why: '打開曬衣夾需要前三指（寫字主力指）出力，能直接練出寫字所需的指力與虎口穩定度，比一直練習寫國字更有趣！',
+        freq: '每天寫功課前熱身 3 分鐘'
+      },
+      {
+        id: 'ex-12',
+        title: '小豬撲滿投硬幣',
+        setting: '居家客廳/書桌',
+        category: '精細動作與運筆',
+        badge: '手指靈活',
+        svgType: 'coin',
+        steps: '1. 準備 10 個硬幣（或塑膠圓片）與一個有細縫的存錢筒。\n2. 進階挑戰：請孩子一次抓 2～3 個硬幣在掌心，只用單手的手指把硬幣一個一個往前推到指尖投進去，不能用另一隻手幫忙喔！\n3. 投完後搖一搖聽聲音。',
+        why: '訓練「掌內操作能力」——也就是手指在手心裡靈活移動物品的能力，這跟拿穩鉛筆、調整筆芯長短以及扣釦子息息相關。',
+        freq: '每天 3 分鐘'
+      },
+      {
+        id: 'ex-13',
+        title: '黏土尋寶挖挖樂',
+        setting: '居家客廳/書桌',
+        category: '精細動作與運筆',
+        badge: '手部肌力',
+        svgType: 'playdough',
+        steps: '1. 把 5～6 顆小珠子、綠豆或小積木揉進一團偏硬的黏土球裡藏起來。\n2. 請孩子用手指頭去捏、壓、撥開黏土，把裡面的寶物全部挖出來。\n3. 挖出來後，再請孩子用拇指與食指把黏土捏成一顆一顆小湯圓。',
+        why: '揉捏偏硬的黏土可以喚醒手掌小肌肉，改善孩子寫字握筆太緊、手很容易喊痠，或是寫字力道太輕看不清楚的問題。',
+        freq: '每週 3～4 次，每次 5～8 分鐘'
+      },
+      {
+        id: 'ex-14',
+        title: '短鉛筆與小橡皮擦寫字法',
+        setting: '學校教室/操場',
+        category: '精細動作與運筆',
+        badge: '教室可做',
+        svgType: 'pencilgrip',
+        steps: '1. 把平常的鉛筆削短（約 7～8 公分長），或使用粗三角短鉛筆。\n2. 因為筆身變短，孩子的手掌自然無法整把抓握，前三指會自動靠向筆尖形成正確握姿。\n3. 搭配小塊橡皮擦，擦錯字時只用指尖拿著擦，避免整張紙揉爛。',
+        why: '不靠一直口頭糾正「筆拿好！」，直接透過改變工具長度讓手指自然擺對位置，大幅減少親子與師生在寫字時的摩擦。',
+        freq: '日常寫字與畫畫時使用'
+      },
+      {
+        id: 'ex-15',
+        title: '剪紙麵條大廚師',
+        setting: '居家客廳/書桌',
+        category: '精細動作與運筆',
+        badge: '雙手協調',
+        svgType: 'scissors',
+        steps: '1. 準備兒童安全剪刀與長條形的色紙（寬約 2～3 公分）。\n2. 提醒「大拇指朝上（像比讚）」拿剪刀，另一隻手負責轉動紙張。\n3. 沿著黑線剪成一截一截的「麵條」或「小菜」，最後放進碗裡假裝煮麵。',
+        why: '使用剪刀能訓練雙手分工合作（一手穩定拿紙、一手控制開合），同時強化虎口肌肉，是精細動作發展的重要里程碑。',
+        freq: '每週 2～3 次，每次 5 分鐘'
+      },
+      {
+        id: 'ex-16',
+        title: '三格任務小清單',
+        setting: '居家客廳/書桌',
+        category: '注意力與執行功能',
+        badge: '自我管理',
+        svgType: 'checklist',
+        steps: '1. 不要一次唸出 5 件事！拿一張便利貼或小白板，只寫（或畫）3 個任務，例如：①喝水 ②寫國語習作 ③收書包。\n2. 讓孩子自己決定要先做哪一個，每完成一項就親手打勾或貼貼紙。\n3. 三格都打勾後，就能獲得約定好的自由時間。',
+        why: '很多孩子不是故意不聽話，而是大腦的工作記憶一次裝不下太多口頭指令。把任務「視覺化」並拆成 3 小步，孩子更能自己啟動、減少大人催促。',
+        freq: '每天放學寫功課與睡前整理'
+      },
+      {
+        id: 'ex-17',
+        title: '看得見的倒數計時器',
+        setting: '學校教室/操場',
+        category: '注意力與執行功能',
+        badge: '教室可做',
+        svgType: 'timer',
+        steps: '1. 使用視覺計時器（紅色區塊會隨時間變小的那種）或沙漏放在孩子看得到的地方。\n2. 約定好時間：「紅色不見之前，我們一起專心完成這 5 題」，讓孩子親眼看見時間還剩多少。\n3. 時間到就準時休息 3 分鐘，建立「專心有盡頭」的安全感。',
+        why: '孩子對「再 5 分鐘」沒有時間概念，容易覺得寫功課永遠寫不完而拖延。看得見的時間能提升任務啟動速度與時間感。',
+        freq: '每次寫作業或限時活動時'
+      },
+      {
+        id: 'ex-18',
+        title: '桌面清空只留兩樣東西',
+        setting: '學校教室/操場',
+        category: '注意力與執行功能',
+        badge: '教室可做',
+        svgType: 'deskclear',
+        steps: '1. 開始寫功課或上課前，花 10 秒鐘「淨空桌面」。\n2. 桌面上只留下「現在要寫的那一本作業」＋「一枝鉛筆和橡皮擦」，水壺、玩具、多餘文具全部收進抽屜或桌邊。\n3. 寫完一本、收進書包後，再拿下一本出來。',
+        why: '容易分心的孩子就像雷達一樣，看到桌上的尺或橡皮擦屑就會忍不住拿起來玩。減少視覺干擾，就能幫大腦省下很多專注力。',
+        freq: '每次寫作業或上課前 10 秒'
+      },
+      {
+        id: 'ex-19',
+        title: '氣球不落地挑戰',
+        setting: '居家客廳/書桌',
+        category: '視覺知覺與手眼協調',
+        badge: '視動追蹤',
+        svgType: 'balloon',
+        steps: '1. 吹一顆氣球，請孩子輪流用右手、左手、頭頂或膝蓋輕拍氣球，不讓氣球掉到地上。\n2. 邊拍邊大聲數數，看今天能不能打破昨天的最高紀錄（例如連續拍 15 下）。\n3. 進階版：兩人互相把氣球拍給對方接。',
+        why: '氣球飄動速度慢，很適合練習眼睛追著移動物體看（視覺追蹤）與手眼協調，對抄黑板容易漏字、跳行的孩子很有幫助。',
+        freq: '每天放學休閒 5 分鐘'
+      },
+      {
+        id: 'ex-20',
+        title: '手指迷宮與大家來找碴',
+        setting: '居家客廳/書桌',
+        category: '視覺知覺與手眼協調',
+        badge: '視覺專注',
+        svgType: 'maze',
+        steps: '1. 準備迷宮圖卡或「找出兩張圖哪裡不一樣」的遊戲本。\n2. 一開始先不用筆，請孩子「只用眼睛看」或「用食指指著走」找出出口，確認路線後再用鉛筆畫線。\n3. 鼓勵孩子慢慢看、不搶快，找到一處不同就圈起來。',
+        why: '訓練視覺區辨與眼神掃描的穩定度，改善孩子寫字看錯部首、算數看錯加減符號，或是找不到書包裡東西的粗心狀況。',
+        freq: '每週 3 次，每次 5 分鐘'
+      },
+      {
+        id: 'ex-21',
+        title: '對牆拍接球／拋接沙包',
+        setting: '學校教室/操場',
+        category: '視覺知覺與手眼協調',
+        badge: '距離判斷',
+        svgType: 'catchball',
+        steps: '1. 站在離牆壁約 1～1.5 公尺處，雙手把彈力球丟向牆壁，等球彈地一下後再用雙手接住。\n2. 在家裡客廳則可改用小沙包或捲成團的襪子，兩人面對面輕輕拋接。\n3. 提醒孩子眼睛要一直盯著球看。',
+        why: '練習眼睛判斷物體飛過來的速度與距離，提升反應力與雙手協調，讓孩子在體育課躲避球或接傳球時更有自信。',
+        freq: '每天下課或放學 5 分鐘'
+      },
+      {
+        id: 'ex-22',
+        title: '吹蠟燭聞花香呼吸法',
+        setting: '睡前/情緒安撫',
+        category: '生活自理與情緒轉換',
+        badge: '情緒煞車',
+        svgType: 'breathing',
+        steps: '1. 伸出自己的五根手指頭當作五根小蠟燭。\n2. 鼻子深吸一口氣（想像聞到香香的花），再用嘴巴慢慢吹熄一根蠟燭（把那根手指彎下來）。\n3. 連續吹熄五根蠟燭，通常吹到第三根時，身體就會明顯冷靜下來。',
+        why: '把抽象的「深呼吸」變成具體的手指動作，讓孩子在生氣、挫折想哭或考試緊張時，有一個隨身帶著走的情緒煞車器。',
+        freq: '情緒快要激動時或睡前'
+      },
+      {
+        id: 'ex-23',
+        title: '穿襪子與拉拉鍊小撇步',
+        setting: '居家客廳/書桌',
+        category: '生活自理與情緒轉換',
+        badge: '自理獨立',
+        svgType: 'socks',
+        steps: '1. 練習穿襪子時，先選用「襪口較鬆、有明顯腳跟色塊」的襪子，教孩子用兩手大拇指撐開襪口套進腳尖。\n2. 外套拉鍊則在拉鍊頭綁一個可愛的小吊飾或鑰匙圈，讓手指更好抓握。\n3. 早上出門前多預留 3 分鐘讓孩子自己試，大人只在最後卡住時幫一把。',
+        why: '透過環境小調整降低挫敗感，當孩子發現「我自己做得到」時，早上出門就不會因為穿衣服卡關而大發脾氣。',
+        freq: '每天早上出門前練習'
+      },
+      {
+        id: 'ex-24',
+        title: '活動轉換預告三步驟',
+        setting: '學校教室/操場',
+        category: '生活自理與情緒轉換',
+        badge: '教室可做',
+        svgType: 'emotioncard',
+        steps: '1. 提早 5 分鐘預告：「再玩 5 分鐘，時鐘長針走到 6 就要收玩具去吃飯囉。」\n2. 倒數 1 分鐘提醒：「現在可以做最後一次溜滑梯，溜完我們就一起跟溜滑梯說拜拜。」\n3. 轉換時給個小任務過渡：「請你幫我拿著這張貼紙／點心單一起走回教室。」',
+        why: '很多孩子下課鐘響或關電視會崩潰，是因為大腦還沒準備好切換頻道。提前預告＋給予過渡小任務，能讓轉換過程順暢非常多。',
+        freq: '每次結束遊戲、下課或關螢幕前'
+      }
+    ];
+
+    // 3. 親師溝通與策略速查（6張白話策略卡）
+    const COMMUNICATION_TIPS = [
+      {
+        title: '坐不住／愛扭動：先給重壓再談專心',
+        tag: '前庭與本體覺',
+        summary: '孩子一直離開座位或抖腳，往往不是故意搗蛋，而是大腦正在找感覺刺激來讓自己清醒。寫功課或上課前，先做 2 分鐘「推牆壁」或「搬作業簿」，幫身體充飽本體覺，反而更容易坐得住。',
+        script: '老師／爸媽您好，我們觀察到孩子在需要安靜坐好之前，如果先給他 2 分鐘出力的活動（例如幫忙搬一疊本子、或雙手用力推牆壁數到 10），就像幫大腦踩了煞車一樣，接下來寫字或聽課會穩定很多，我們這週可以一起試試看喔！'
+      },
+      {
+        title: '寫字太用力／寫沒幾行就喊累',
+        tag: '精細動作與運筆',
+        summary: '握筆太緊或把紙戳破，通常是手掌小肌肉還沒準備好，只好靠整隻手臂死命用力。平常多玩曬衣夾、揉硬黏土，並把鉛筆削短（約 7～8 公分），比一直叮嚀「筆拿好」更有效。',
+        script: '爸媽您好，孩子寫字容易喊手痠，其實不是偷懶，而是手指的小肌肉還在長力量。這週我們先不急著多寫字，每天寫功課前陪他玩 3 分鐘「曬衣夾太陽公公」或捏黏土熱身，並換成短一點的三角鉛筆，您會發現他寫起來輕鬆很多！'
+      },
+      {
+        title: '一關電視或下課鐘響就崩潰大哭',
+        tag: '情緒與活動轉換',
+        summary: '大腦切換頻道需要緩衝時間，突然喊停會讓孩子產生強烈失落與失控感。善用「5 分鐘預告 → 1 分鐘最後一次 → 給一個過渡小任務」，能大幅減少情緒風暴。',
+        script: '爸媽／老師您好，孩子在結束喜歡的事情時容易生氣，是因為他的大腦需要一點時間「轉彎」。建議提前 5 分鐘先預告，結束前讓他做「最後一次」說拜拜，再請他幫忙拿個小東西走回座位，給他一個台階下，轉換會順利很多喔！'
+      },
+      {
+        title: '任務拖延叫不動：指令一次最多三件事',
+        tag: '注意力與執行功能',
+        summary: '一次唸出一長串指令（「去洗手、拿聯絡簿、水壺拿出來、鉛筆削好」），孩子的大腦容易當機放空。把要做的事寫或畫在 3 格小便利貼上，讓孩子自己打勾，啟動速度會快很多。',
+        script: '爸媽您好，有時候不是孩子故意把話當耳邊風，而是同時聽太多指令他會記不住。我們這週試試看用便利貼畫 3 個小格子（例如：①喝水 ②寫國語 ③收書包），讓他完成一項就自己打勾，把「大人催」變成「他自己完成任務」，成就感會高很多！'
+      },
+      {
+        title: '觸覺敏感／討厭洗頭剪指甲或挑食',
+        tag: '觸覺與口腔調節',
+        summary: '大腦把輕微的碰觸誤判成危險訊號，孩子才會反應激烈。原則是「給深壓、不搔癢、讓孩子自己掌控節奏」，例如自己拿軟毛刷刷手臂，或先用手摸食物而不強迫吃下。',
+        script: '爸媽您好，孩子對某些衣服材質或剪指甲特別抗拒，是因為他的皮膚感覺比較敏銳。我們不用急著強迫他忍耐，平常洗澡前後可以用乾毛巾穩穩地幫他按壓手臂和背部，讓他習慣「安全、有力量」的觸覺，敏感度就會慢慢降下來。'
+      },
+      {
+        title: '親師溝通三明治法：先肯定、再策略、給支持',
+        tag: '親師合作心法',
+        summary: '家長和老師每天已經承受很多照顧壓力，溝通時先看見孩子的亮點與大人的辛苦，再提出「每天只要 3 分鐘」的小調整，親師同盟才會走得長久。',
+        script: '爸媽／老師辛苦了！今天看到孩子在課堂上其實很願意配合，只是到了後半段體力跟專注力有點用完了。我們這週先挑一個最簡單、每天只要花 3 分鐘的小遊戲來幫他充電，不用給自己太大壓力，有什麼狀況我們隨時再一起調整！'
+      }
+    ];
+
+    // 4. 狀態管理與 localStorage 初始化
+    const STORAGE_KEY = 'ot_peds_handout_app_v1';
+
+    let appState = {
+      therapist: {
+        name: '',
+        role: '職能治療師',
+        org: '',
+        contact: ''
+      },
+      cases: [],
+      activeCaseId: null,
+      customExercises: [],
+      filterSetting: '全部場域',
+      filterCategory: '全部分類'
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {
+        console.error('讀取本機資料失敗:', e);
+      }
+      // 同步填入首頁表單
+      document.getElementById('input-therapist-name').value = appState.therapist.name || '';
+      document.getElementById('input-therapist-role').value = appState.therapist.role || '職能治療師';
+      document.getElementById('input-therapist-org').value = appState.therapist.org || '';
+      document.getElementById('input-therapist-contact').value = appState.therapist.contact || '';
+      updateSidebarBadges();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        updateSidebarBadges();
+      } catch (e) {
+        showToast('儲存失敗，瀏覽器空間可能已滿', 'error');
+      }
+    }
+
+    function getAllExercises() {
+      return [...BUILTIN_EXERCISES, ...appState.customExercises];
+    }
+
+    function updateSidebarBadges() {
+      const nameEl = document.getElementById('badge-name');
+      const roleEl = document.getElementById('badge-role');
+      if (appState.therapist.name) {
+        nameEl.textContent = appState.therapist.name;
+      } else {
+        nameEl.textContent = '尚未設定姓名';
+      }
+      const shortRole = {
+        '職能治療師': 'OT',
+        '特教巡迴輔導教師': '特教巡迴',
+        '語言治療師': 'ST',
+        '物理治療師': 'PT',
+        '臨床心理師': 'CP'
+      }[appState.therapist.role] || '專業人員';
+      roleEl.textContent = shortRole;
+
+      document.getElementById('nav-case-count').textContent = appState.cases.length;
+      document.getElementById('nav-lib-count').textContent = getAllExercises().length;
+    }
+
+    // 5. 導覽切換
+    function navigateTo(tabName) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`view-${tabName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.add('bg-sage-100', 'text-sage-700', 'font-bold');
+          btn.classList.remove('text-ink-700');
+        } else {
+          btn.classList.remove('bg-sage-100', 'text-sage-700', 'font-bold');
+          btn.classList.add('text-ink-700');
+        }
+      });
+
+      // 手機版自動收合側邊欄
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('mobile-overlay');
+      if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      }
+
+      if (tabName === 'cases') renderCaseView();
+      if (tabName === 'library') renderLibrary();
+      if (tabName === 'tips') renderTips();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('mobile-overlay');
+      sidebar.classList.toggle('-translate-x-full');
+      overlay.classList.toggle('hidden');
+    }
+
+    // 6. 首頁設定與模擬個案
+    function saveTherapistProfile(e) {
+      e.preventDefault();
+      appState.therapist = {
+        name: document.getElementById('input-therapist-name').value.trim(),
+        role: document.getElementById('input-therapist-role').value,
+        org: document.getElementById('input-therapist-org').value.trim(),
+        contact: document.getElementById('input-therapist-contact').value.trim()
+      };
+      saveState();
+      showToast('已儲存治療師個人設定！');
+      navigateTo('cases');
+    }
+
+    function loadDemoCaseAndGo() {
+      const demoId = 'case-demo-xiaoyu';
+      const exists = appState.cases.find(c => c.id === demoId);
+      if (!exists) {
+        const demoCase = {
+          id: demoId,
+          name: '小宇',
+          age: '國小二年級',
+          audience: '爸媽與學校老師（親師共用）',
+          tags: ['感覺統合調節', '注意力與執行功能', '精細動作與書寫'],
+          goal: '1. 寫功課或上課前先完成 2 分鐘充電活動，能安坐完成 15 分鐘作業不離座。\n2. 使用短三角鉛筆搭配寫字前手指熱身，寫國字力道適中、不抱怨手痠。\n3. 放學回家能依「三格任務便利貼」自己依序完成喝水、寫作業與收書包。',
+          observation: '小宇在學校下課玩得很投入，上課鐘響後需要較多時間才能靜下來；寫生字時習慣整隻手握緊鉛筆、肩膀聳高，寫到第 3 行就容易趴在桌上或找橡皮擦玩。',
+          selectedExercises: [
+            {
+              exerciseId: 'ex-01',
+              customFreq: '上課前或寫功課前 2 分鐘（推 3～5 下）',
+              customNote: '請老師或爸媽一起倒數 10 秒，用遊戲口吻說「幫小宇的大腦充飽電！」'
+            },
+            {
+              exerciseId: 'ex-11',
+              customFreq: '每天寫功課前熱身 3 分鐘',
+              customNote: '提醒小宇用大拇指、食指、中指捏夾子，當作寫字前的暖身操。'
+            },
+            {
+              exerciseId: 'ex-16',
+              customFreq: '每天放學回家 16:30 開始',
+              customNote: '一次只寫 3 格在便利貼上，讓小宇自己打勾，大人先忍住不口頭催促喔！'
+            }
+          ],
+          updatedAt: new Date().toLocaleDateString('zh-TW')
+        };
+        appState.cases.unshift(demoCase);
+      }
+      appState.activeCaseId = demoId;
+      saveState();
+      showToast('已載入模擬個案「小宇」');
+      navigateTo('cases');
+    }
+
+    // 7. 個案管理與衛教單工作區
+    function openNewCaseModal() {
+      document.getElementById('new-case-name').value = '';
+      document.getElementById('new-case-age').value = '';
+      openModal('new-case-modal');
+    }
+
+    function createNewCase(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-case-name').value.trim();
+      if (!name) return;
+      const age = document.getElementById('new-case-age').value.trim() || '未填寫年級';
+      const audience = document.getElementById('new-case-audience').value;
+      const tags = Array.from(document.querySelectorAll('#new-case-tags input:checked')).map(cb => cb.value);
+
+      const newCase = {
+        id: 'case-' + Date.now(),
+        name,
+        age,
+        audience,
+        tags: tags.length ? tags : ['感覺統合調節'],
+        goal: '1. 能安坐完成 15 分鐘指定任務，過程中能使用約定好的休息暗號。\n2. 每天與家人或老師完成 1～2 項感統／動作小遊戲，提升身體穩定度與自信。',
+        observation: '',
+        selectedExercises: [],
+        updatedAt: new Date().toLocaleDateString('zh-TW')
+      };
+
+      appState.cases.unshift(newCase);
+      appState.activeCaseId = newCase.id;
+      saveState();
+      closeModal('new-case-modal');
+      renderCaseView();
+      showToast(`已建立個案「${name}」`);
+    }
+
+    function selectCase(caseId) {
+      appState.activeCaseId = caseId;
+      saveState();
+      renderCaseView();
+    }
+
+    function deleteCase(caseId, event) {
+      event.stopPropagation();
+      const target = appState.cases.find(c => c.id === caseId);
+      if (!target) return;
+      appState.cases = appState.cases.filter(c => c.id !== caseId);
+      if (appState.activeCaseId === caseId) {
+        appState.activeCaseId = appState.cases.length ? appState.cases[0].id : null;
+      }
+      saveState();
+      renderCaseView();
+      showToast(`已移除個案「${target.name}」`);
+    }
+
+    function updateActiveCaseField(field, value) {
+      const c = appState.cases.find(item => item.id === appState.activeCaseId);
+      if (!c) return;
+      c[field] = value;
+      c.updatedAt = new Date().toLocaleDateString('zh-TW');
+      saveState();
+    }
+
+    function appendGoalTemplate(templateText) {
+      const c = appState.cases.find(item => item.id === appState.activeCaseId);
+      if (!c) return;
+      c.goal = c.goal ? `${c.goal}\n• ${templateText}` : `• ${templateText}`;
+      saveState();
+      renderCaseView();
+      showToast('已加入目標模板');
+    }
+
+    function removeExerciseFromCase(exerciseId) {
+      const c = appState.cases.find(item => item.id === appState.activeCaseId);
+      if (!c) return;
+      c.selectedExercises = c.selectedExercises.filter(item => item.exerciseId !== exerciseId);
+      saveState();
+      renderCaseView();
+      showToast('已從本週練習清單移除');
+    }
+
+    function updateCaseExerciseDetail(exerciseId, key, val) {
+      const c = appState.cases.find(item => item.id === appState.activeCaseId);
+      if (!c) return;
+      const item = c.selectedExercises.find(x => x.exerciseId === exerciseId);
+      if (item) {
+        item[key] = val;
+        saveState();
+      }
+    }
+
+    function addExerciseToCurrentCase(exerciseId) {
+      if (!appState.cases.length) {
+        loadDemoCaseAndGo();
+      }
+      const c = appState.cases.find(item => item.id === appState.activeCaseId) || appState.cases[0];
+      appState.activeCaseId = c.id;
+      const ex = getAllExercises().find(e => e.id === exerciseId);
+      if (!ex) return;
+
+      const exists = c.selectedExercises.find(item => item.exerciseId === exerciseId);
+      if (exists) {
+        showToast(`「${ex.title}」已經在 ${c.name} 的衛教單裡囉！`);
+        return;
+      }
+
+      c.selectedExercises.push({
+        exerciseId: ex.id,
+        customFreq: ex.freq,
+        customNote: ''
+      });
+      saveState();
+      closeModal('exercise-detail-modal');
+      showToast(`已將「${ex.title}」加入 ${c.name} 的衛教單`);
+    }
+
+    function renderCaseView() {
+      const listContainer = document.getElementById('case-list-container');
+      const workspace = document.getElementById('case-workspace');
+
+      if (!appState.cases.length) {
+        listContainer.innerHTML = `<div class="text-center py-8 text-xs text-ink-700 space-y-2">
+          <p>目前還沒有建立個案</p>
+          <button onclick="loadDemoCaseAndGo()" class="px-3 py-1.5 rounded-lg bg-sage-100 text-sage-700 font-semibold">載入模擬個案「小宇」</button>
+        </div>`;
+        workspace.innerHTML = `<div class="bg-cream-50 rounded-2xl border border-cream-200 p-10 text-center space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-sage-100 text-sage-700 mx-auto flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+          </div>
+          <h3 class="font-bold text-ink-900 text-base">開始建立第一份親師衛教單</h3>
+          <p class="text-xs text-ink-700 max-w-md mx-auto leading-relaxed">點擊上方「新增個案」，或先載入「小宇」的示範案例，體驗如何快速挑選感統練習卡並一鍵生成白話 LINE 衛教單。</p>
+          <div class="pt-2 flex justify-center gap-2">
+            <button onclick="openNewCaseModal()" class="px-4 py-2 rounded-xl bg-sage-500 text-white text-xs font-semibold">＋ 新增個案</button>
+            <button onclick="loadDemoCaseAndGo()" class="px-4 py-2 rounded-xl bg-white border border-cream-300 text-ink-800 text-xs font-medium">載入示範個案</button>
+          </div>
+        </div>`;
+        return;
+      }
+
+      if (!appState.activeCaseId || !appState.cases.find(c => c.id === appState.activeCaseId)) {
+        appState.activeCaseId = appState.cases[0].id;
+      }
+
+      // 渲染左側清單
+      listContainer.innerHTML = appState.cases.map(c => {
+        const isActive = c.id === appState.activeCaseId;
+        return `
+          <div onclick="selectCase('${c.id}')" class="p-3.5 rounded-xl border cursor-pointer transition-all ${isActive ? 'bg-sage-50 border-sage-500 shadow-xs' : 'bg-white border-cream-200 hover:border-cream-300'}">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-ink-900 text-sm">${escapeHTML(c.name)}</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-cream-100 text-ink-700">${escapeHTML(c.age)}</span>
+              </div>
+              <button onclick="deleteCase('${c.id}', event)" title="刪除個案" class="text-ink-700/40 hover:text-red-600 p-1">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+            <div class="text-[11px] text-ink-700 mt-1">對象：${escapeHTML(c.audience)}</div>
+            <div class="flex flex-wrap gap-1 mt-2">
+              ${(c.tags || []).map(t => `<span class="text-[10px] px-2 py-0.5 rounded-md bg-cream-100 text-ink-700">${escapeHTML(t)}</span>`).join('')}
+            </div>
+            <div class="text-[11px] text-sage-700 font-medium mt-2">已選 ${c.selectedExercises.length} 項練習卡</div>
+          </div>
+        `;
+      }).join('');
+
+      // 渲染右側工作區
+      const activeCase = appState.cases.find(c => c.id === appState.activeCaseId);
+      const allEx = getAllExercises();
+
+      const selectedCardsHTML = activeCase.selectedExercises.length
+        ? activeCase.selectedExercises.map((item, idx) => {
+            const ex = allEx.find(e => e.id === item.exerciseId);
+            if (!ex) return '';
+            return `
+              <div class="bg-white rounded-xl border border-cream-200 p-4 flex flex-col sm:flex-row gap-4">
+                <div class="w-full sm:w-32 h-24 rounded-lg overflow-hidden bg-cream-100 shrink-0 border border-cream-200">
+                  ${getIllustrationSVG(ex.svgType)}
+                </div>
+                <div class="flex-1 space-y-2.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <span class="text-xs font-bold text-sage-700 mr-1.5">#${idx + 1}</span>
+                      <span class="font-bold text-ink-900 text-sm">${escapeHTML(ex.title)}</span>
+                      <span class="ml-2 text-[11px] px-2 py-0.5 rounded-full bg-cream-100 text-ink-700">${escapeHTML(ex.category)}</span>
+                    </div>
+                    <button onclick="removeExerciseFromCase('${ex.id}')" class="text-xs text-red-600 hover:underline shrink-0">移除</button>
+                  </div>
+                  <p class="text-xs text-ink-700 leading-relaxed line-clamp-2">${escapeHTML(ex.steps.replace(/\n/g, ' '))}</p>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                    <div>
+                      <label class="block text-[11px] font-semibold text-ink-700 mb-0.5">建議時間與頻率</label>
+                      <input type="text" value="${escapeHTML(item.customFreq)}" onchange="updateCaseExerciseDetail('${ex.id}', 'customFreq', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-cream-50 border border-cream-300 text-xs text-ink-900" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-semibold text-ink-700 mb-0.5">給家長／老師的貼心小提醒（選填）</label>
+                      <input type="text" value="${escapeHTML(item.customNote)}" placeholder="例：提醒肩膀放鬆、不用一次做太久" onchange="updateCaseExerciseDetail('${ex.id}', 'customNote', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-cream-50 border border-cream-300 text-xs text-ink-900" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : `<div class="bg-white rounded-xl border border-dashed border-cream-300 p-6 text-center space-y-2">
+            <p class="text-xs text-ink-700">尚未加入任何練習卡片，請到「感統與練習項目庫」挑選合適的活動！</p>
+            <button onclick="navigateTo('library')" class="px-3.5 py-1.5 rounded-xl bg-sage-500 text-white text-xs font-semibold">前往挑選練習卡 →</button>
+          </div>`;
+
+      workspace.innerHTML = `
+        <!-- 頂部快速匯出列 -->
+        <div class="bg-cream-50 rounded-2xl border border-cream-200 p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-lg font-bold text-ink-900">${escapeHTML(activeCase.name)} 的親師衛教單</h3>
+              <span class="text-xs px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-700 font-medium">${escapeHTML(activeCase.audience)}</span>
+            </div>
+            <p class="text-xs text-ink-700 mt-1">編輯完成後，可直接複製白話 LINE 訊息給家長／老師，或複製特教巡迴服務紀錄</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openHandoutPreview()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-cream-100 text-ink-800 border border-cream-300 text-xs font-semibold flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-sage-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <span>預覽／列印圖文單</span>
+            </button>
+            <button onclick="copyActiveCaseLineText()" class="px-4 py-2 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+              <span>一鍵複製 LINE 衛教單</span>
+            </button>
+            <button onclick="copyServiceRecordText()" class="px-3.5 py-2 rounded-xl bg-ochre-500 hover:bg-ochre-600 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5">
+              <span>複製特教／服務紀錄</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 階段目標與現場觀察 -->
+        <div class="bg-cream-50 rounded-2xl border border-cream-200 p-5 space-y-4">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <label class="text-xs font-bold text-ink-800">本階段生活功能目標（白話描述，家長老師看得懂）</label>
+              <div class="flex flex-wrap gap-1">
+                <button type="button" onclick="appendGoalTemplate('上課或寫功課前先做充電活動，能安坐完成 15 分鐘任務不離座')" class="text-[11px] px-2 py-0.5 rounded-full bg-white border border-cream-300 hover:bg-sage-50 text-ink-700">+ 安坐 15 分鐘</button>
+                <button type="button" onclick="appendGoalTemplate('寫字力道適中、手腕穩定，完成一行國字不喊痠')" class="text-[11px] px-2 py-0.5 rounded-full bg-white border border-cream-300 hover:bg-sage-50 text-ink-700">+ 運筆穩定</button>
+                <button type="button" onclick="appendGoalTemplate('聽到提前 5 分鐘預告後，能順利收心切換到下一個活動')" class="text-[11px] px-2 py-0.5 rounded-full bg-white border border-cream-300 hover:bg-sage-50 text-ink-700">+ 活動轉換順暢</button>
+              </div>
+            </div>
+            <textarea rows="3" onchange="updateActiveCaseField('goal', this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cream-300 text-sm text-ink-900 leading-relaxed">${escapeHTML(activeCase.goal)}</textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-ink-800 mb-1.5">近期現場觀察與暖心鼓勵（會自動融入衛教單開頭）</label>
+            <textarea rows="2" placeholder="例：這週發現孩子很努力想把字寫整齊，只是寫到後面肩膀容易緊繃..." onchange="updateActiveCaseField('observation', this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cream-300 text-sm text-ink-900 leading-relaxed">${escapeHTML(activeCase.observation || '')}</textarea>
+          </div>
+        </div>
+
+        <!-- 已挑選的練習卡片清單 -->
+        <div class="bg-cream-50 rounded-2xl border border-cream-200 p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-ink-900">本週居家／班級練習處方（共 ${activeCase.selectedExercises.length} 項）</h4>
+            <button onclick="navigateTo('library')" class="px-3 py-1.5 rounded-xl bg-sage-100 hover:bg-sage-200 text-sage-700 text-xs font-semibold">
+              ＋ 從項目庫加入練習卡
+            </button>
+          </div>
+          <div class="space-y-3">
+            ${selectedCardsHTML}
+          </div>
+        </div>
+      `;
+    }
+
+    // 8. 產生白話生活化 LINE 衛教單 & 特教服務紀錄
+    function generateLineHandoutText(c) {
+      const tName = appState.therapist.name ? `${appState.therapist.name}（${appState.therapist.role}）` : appState.therapist.role;
+      const orgLine = appState.therapist.org ? `【${appState.therapist.org}】` : '';
+      const contactLine = appState.therapist.contact ? `\n若有操作上的疑問，歡迎隨時聯繫：${appState.therapist.contact}` : '';
+      const allEx = getAllExercises();
+
+      let greeting = `爸媽／老師您好，我是${tName} ${orgLine}\n這週跟 ${c.name} 一起練習時，整理了一份簡單、好上手的日常小遊戲，每天只要花幾分鐘，在家裡或教室都能輕鬆陪孩子玩！`;
+      if (c.observation && c.observation.trim()) {
+        greeting += `\n\n【近期小觀察】\n${c.observation.trim()}`;
+      }
+
+      const goalSection = `\n\n【我們這階段的小目標】\n${c.goal || '陪孩子在快樂遊戲中建立身體穩定度與自信心'}`;
+
+      let exSection = '\n\n【本週推薦練習小遊戲】';
+      if (!c.selectedExercises.length) {
+        exSection += '\n（尚未挑選特定練習項目，可依孩子狀態自由搭配日常伸展與大動作遊戲）';
+      } else {
+        c.selectedExercises.forEach((item, idx) => {
+          const ex = allEx.find(e => e.id === item.exerciseId);
+          if (!ex) return;
+          exSection += `\n\n${idx + 1}. ${ex.title}（${item.customFreq}）`;
+          exSection += `\n怎麼玩：\n${ex.steps}`;
+          exSection += `\n為什麼這樣做：${ex.why}`;
+          if (item.customNote && item.customNote.trim()) {
+            exSection += `\n貼心提醒：${item.customNote.trim()}`;
+          }
+        });
+      }
+
+      const closing = `\n\n大人不用給自己太大壓力，每天挑 1～2 個在孩子心情不錯的時候陪他玩一下就好，做完別忘了給他一個大大的擁抱與肯定喔！${contactLine}`;
+      return greeting + goalSection + exSection + closing;
+    }
+
+    function copyActiveCaseLineText() {
+      const c = appState.cases.find(item => item.id === appState.activeCaseId);
+      if (!c) return;
+      const text = generateLineHandoutText(c);
+      copyToClipboard(text, '已複製「白話 LINE 衛教單」，可直接貼上傳送給家長或老師！');
+    }
+
+    function copyServiceRecordText() {
+      const c = appState.cases.find(item => item.id === appState.activeCaseId);
+      if (!c) return;
+      const allEx = getAllExercises();
+      const tName = appState.therapist.name || '治療師／巡迴教師';
+      const exTitles = c.selectedExercises.map(item => {
+        const ex = allEx.find(e => e.id === item.exerciseId);
+        return ex ? `${ex.title}（${ex.category}，頻率：${item.customFreq}）` : '';
+      }).filter(Boolean).join('；');
+
+      const record = `【兒童職能治療／特教巡迴服務紀錄】
+服務日期：${new Date().toLocaleDateString('zh-TW')}
+個案姓名：${c.name}（${c.age}）
+關注領域：${(c.tags || []).join('、')}
+專業人員：${tName}（${appState.therapist.role}）
+
+一、現況觀察與功能評估：
+${c.observation || '個案於日常學習與生活情境中持續進行感覺統合與動作功能訓練。'}
+
+二、階段性功能目標：
+${c.goal}
+
+三、本次介入策略與親師諮詢重點（對象：${c.audience}）：
+已提供居家與班級適應性活動指導單，包含：${exTitles || '日常感統與專注力環境調整策略'}。並與主要照顧者／導師討論執行時機與正向鼓勵原則，協助將策略類化至自然生活情境。`;
+
+      copyToClipboard(record, '已複製「特教巡迴／服務紀錄摘要」，可直接貼入系統！');
+    }
+
+    function openHandoutPreview() {
+      const c = appState.cases.find(item => item.id === appState.activeCaseId);
+      if (!c) return;
+      const allEx = getAllExercises();
+      const tName = appState.therapist.name ? `${appState.therapist.name} ${appState.therapist.role}` : appState.therapist.role;
+      const orgText = appState.therapist.org ? `・${appState.therapist.org}` : '';
+
+      const cardsHTML = c.selectedExercises.map((item, idx) => {
+        const ex = allEx.find(e => e.id === item.exerciseId);
+        if (!ex) return '';
+        return `
+          <div class="rounded-2xl border border-cream-300 overflow-hidden bg-cream-50/60 flex flex-col sm:flex-row">
+            <div class="w-full sm:w-44 h-36 bg-cream-100 shrink-0 border-b sm:border-b-0 sm:border-r border-cream-200">
+              ${getIllustrationSVG(ex.svgType)}
+            </div>
+            <div class="p-4 flex-1 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="font-bold text-ink-900 text-base">${idx + 1}. ${escapeHTML(ex.title)}</h4>
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-700 font-semibold">${escapeHTML(item.customFreq)}</span>
+              </div>
+              <div class="text-xs text-ink-800 whitespace-pre-line leading-relaxed"><strong class="text-sage-700">怎麼玩：</strong>\n${escapeHTML(ex.steps)}</div>
+              <div class="text-xs text-ink-700 bg-white rounded-lg p-2.5 border border-cream-200"><strong class="text-ochre-600">為什麼這樣做：</strong>${escapeHTML(ex.why)}</div>
+              ${item.customNote ? `<div class="text-xs text-sage-700 font-medium">★ 貼心提醒：${escapeHTML(item.customNote)}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('print-area').innerHTML = `
+        <div class="border-b-2 border-sage-500 pb-4 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-sage-600 tracking-wider">居家與班級小遊戲指導單</div>
+            <h2 class="text-2xl font-bold text-ink-900 mt-0.5">給 ${escapeHTML(c.name)} 的日常充電練習卡</h2>
+          </div>
+          <div class="text-right text-xs text-ink-700">
+            <div class="font-semibold text-ink-900">${escapeHTML(tName)}${escapeHTML(orgText)}</div>
+            <div>日期：${new Date().toLocaleDateString('zh-TW')}</div>
+          </div>
+        </div>
+
+        <div class="bg-cream-100/70 rounded-xl p-4 text-sm text-ink-800 leading-relaxed">
+          <p>爸媽／老師您好！這份練習單挑選了每天只要花 3～5 分鐘就能在家裡或教室玩的小遊戲，不用刻意說教，只要用輕鬆好玩的心情陪孩子試試看就很棒囉！</p>
+          ${c.observation ? `<p class="mt-2 pt-2 border-t border-cream-300/70"><strong>近期小觀察：</strong>${escapeHTML(c.observation)}</p>` : ''}
+        </div>
+
+        <div class="bg-sage-50 rounded-xl p-4 border border-sage-200">
+          <div class="text-xs font-bold text-sage-700 mb-1">我們這階段一起努力的小目標</div>
+          <p class="text-sm text-ink-900 whitespace-pre-line leading-relaxed">${escapeHTML(c.goal)}</p>
+        </div>
+
+        <div class="space-y-4">
+          <h3 class="font-bold text-ink-900 text-base">本週練習項目</h3>
+          ${cardsHTML || '<p class="text-xs text-ink-700">（尚未加入練習項目）</p>'}
+        </div>
+
+        <div class="pt-4 border-t border-cream-200 text-xs text-ink-700 flex flex-wrap justify-between gap-2">
+          <span>小提醒：每次練習完給孩子一個具體的肯定（例如：「你剛剛推得好穩喔！」），效果會加倍！</span>
+          ${appState.therapist.contact ? `<span class="font-semibold text-sage-700">聯絡方式：${escapeHTML(appState.therapist.contact)}</span>` : ''}
+        </div>
+      `;
+
+      openModal('handout-preview-modal');
+    }
+
+    // 9. 練習項目庫渲染與新增自訂項目
+    const SETTINGS_LIST = ['全部場域', '居家客廳/書桌', '學校教室/操場', '睡前/情緒安撫'];
+    const CATEGORIES_LIST = ['全部分類', '前庭與本體覺', '觸覺與口腔調節', '精細動作與運筆', '注意力與執行功能', '視覺知覺與手眼協調', '生活自理與情緒轉換'];
+
+    function setSettingFilter(val) {
+      appState.filterSetting = val;
+      renderLibrary();
+    }
+
+    function setCategoryFilter(val) {
+      appState.filterCategory = val;
+      renderLibrary();
+    }
+
+    function renderLibrary() {
+      const allEx = getAllExercises();
+      document.getElementById('library-stats-text').textContent = `${BUILTIN_EXERCISES.length} 項內建 + ${appState.customExercises.length} 項自訂`;
+
+      // 渲染場域膠囊
+      document.getElementById('filter-setting-pills').innerHTML = SETTINGS_LIST.map(s => {
+        const active = appState.filterSetting === s;
+        return `<button onclick="setSettingFilter('${s}')" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors ${active ? 'bg-ochre-500 text-white shadow-xs' : 'bg-white border border-cream-300 text-ink-700 hover:bg-cream-100'}">${s}</button>`;
+      }).join('');
+
+      // 渲染分類膠囊
+      document.getElementById('filter-category-pills').innerHTML = CATEGORIES_LIST.map(cat => {
+        const active = appState.filterCategory === cat;
+        return `<button onclick="setCategoryFilter('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors ${active ? 'bg-sage-500 text-white shadow-xs' : 'bg-white border border-cream-300 text-ink-700 hover:bg-cream-100'}">${cat}</button>`;
+      }).join('');
+
+      const keyword = (document.getElementById('lib-search-input').value || '').trim().toLowerCase();
+
+      const filtered = allEx.filter(ex => {
+        const matchSetting = appState.filterSetting === '全部場域' || ex.setting === appState.filterSetting;
+        const matchCat = appState.filterCategory === '全部分類' || ex.category === appState.filterCategory;
+        const matchKey = !keyword ||
+          ex.title.toLowerCase().includes(keyword) ||
+          ex.steps.toLowerCase().includes(keyword) ||
+          ex.why.toLowerCase().includes(keyword) ||
+          ex.category.toLowerCase().includes(keyword);
+        return matchSetting && matchCat && matchKey;
+      });
+
+      const grid = document.getElementById('library-grid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full bg-cream-50 rounded-2xl border border-cream-200 p-10 text-center text-sm text-ink-700">
+          找不到符合條件的練習項目，試著切換篩選標籤或清除搜尋關鍵字看看！
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(ex => `
+        <div class="bg-cream-50 rounded-2xl border border-cream-200 overflow-hidden hover:border-sage-500/60 hover:shadow-md transition-all flex flex-col justify-between group">
+          <div onclick="openExerciseDetail('${ex.id}')" class="cursor-pointer">
+            <div class="relative h-40 bg-cream-100 border-b border-cream-200 overflow-hidden">
+              ${getIllustrationSVG(ex.svgType)}
+              <span class="absolute top-2.5 right-2.5 text-[11px] px-2.5 py-0.5 rounded-full bg-white/95 border border-cream-300 text-ink-800 font-medium shadow-2xs">
+                ${escapeHTML(ex.badge || ex.setting)}
+              </span>
+            </div>
+            <div class="p-4 space-y-1.5">
+              <h3 class="font-bold text-ink-900 text-base group-hover:text-sage-700 transition-colors">${escapeHTML(ex.title)}</h3>
+              <div class="text-xs text-ink-700">${escapeHTML(ex.setting)} ・ ${escapeHTML(ex.category)}</div>
+              <p class="text-xs text-ink-700/80 line-clamp-2 pt-1 leading-relaxed">${escapeHTML(ex.why)}</p>
+            </div>
+          </div>
+          <div class="px-4 pb-4 pt-1 flex items-center gap-2">
+            <button onclick="openExerciseDetail('${ex.id}')" class="flex-1 py-1.5 rounded-xl bg-white hover:bg-cream-100 border border-cream-300 text-xs font-medium text-ink-800 transition-colors">
+              看白話步驟
+            </button>
+            <button onclick="addExerciseToCurrentCase('${ex.id}')" class="flex-1 py-1.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-xs font-semibold transition-colors">
+              ＋ 加入衛教單
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openExerciseDetail(exerciseId) {
+      const ex = getAllExercises().find(e => e.id === exerciseId);
+      if (!ex) return;
+      document.getElementById('modal-exercise-svg').innerHTML = getIllustrationSVG(ex.svgType);
+      document.getElementById('modal-exercise-title').textContent = ex.title;
+      document.getElementById('modal-exercise-badges').innerHTML = `
+        <span class="text-xs px-2.5 py-0.5 rounded-full bg-ochre-100 text-ochre-600 font-semibold">${escapeHTML(ex.setting)}</span>
+        <span class="text-xs px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-700 font-semibold">${escapeHTML(ex.category)}</span>
+      `;
+      document.getElementById('modal-exercise-steps').textContent = ex.steps;
+      document.getElementById('modal-exercise-why').textContent = ex.why;
+      document.getElementById('modal-exercise-freq').textContent = ex.freq;
+      document.getElementById('modal-add-to-case-btn').onclick = () => addExerciseToCurrentCase(ex.id);
+      openModal('exercise-detail-modal');
+    }
+
+    function openCustomExerciseModal() {
+      document.getElementById('custom-ex-title').value = '';
+      document.getElementById('custom-ex-steps').value = '';
+      document.getElementById('custom-ex-why').value = '';
+      openModal('custom-exercise-modal');
+    }
+
+    function saveCustomExercise(e) {
+      e.preventDefault();
+      const title = document.getElementById('custom-ex-title').value.trim();
+      const setting = document.getElementById('custom-ex-setting').value;
+      const category = document.getElementById('custom-ex-category').value;
+      const steps = document.getElementById('custom-ex-steps').value.trim();
+      const why = document.getElementById('custom-ex-why').value.trim() || '透過生活化遊戲提升孩子的身體穩定度與日常參與感。';
+      const freq = document.getElementById('custom-ex-freq').value.trim() || '每天 3～5 分鐘';
+
+      const newEx = {
+        id: 'custom-' + Date.now(),
+        title,
+        setting,
+        category,
+        badge: '自訂項目',
+        svgType: 'checklist',
+        steps,
+        why,
+        freq
+      };
+
+      appState.customExercises.unshift(newEx);
+      saveState();
+      closeModal('custom-exercise-modal');
+      renderLibrary();
+      showToast(`已新增自訂練習卡「${title}」`);
+    }
+
+    // 10. 親師溝通速查渲染
+    function renderTips() {
+      document.getElementById('tips-grid').innerHTML = COMMUNICATION_TIPS.map((tip, index) => `
+        <div class="bg-cream-100/80 rounded-2xl border border-cream-200 p-5 flex flex-col justify-between space-y-3">
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-700 font-semibold">${escapeHTML(tip.tag)}</span>
+              <button onclick="copyTipScript(${index})" class="text-xs text-sage-700 hover:text-sage-500 font-semibold flex items-center gap-1 shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                <span>複製話術</span>
+              </button>
+            </div>
+            <h4 class="font-bold text-sage-700 text-base">${escapeHTML(tip.title)}</h4>
+            <p class="text-xs text-ink-800 leading-relaxed">${escapeHTML(tip.summary)}</p>
+          </div>
+          <div class="bg-white rounded-xl p-3 border border-cream-200 text-xs text-ink-700 leading-relaxed">
+            <div class="text-[11px] font-bold text-ochre-600 mb-1">給家長／老師的 LINE 溝通範例：</div>
+            「${escapeHTML(tip.script)}」
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function copyTipScript(index) {
+      const tip = COMMUNICATION_TIPS[index];
+      if (!tip) return;
+      copyToClipboard(tip.script, `已複製「${tip.title}」的親師溝通話術！`);
+    }
+
+    // 11. 備份匯出與匯入
+    function exportBackupData() {
+      const dataStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `兒童職能感統衛教備份_${dateStr}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已下載 JSON 備份檔案');
+    }
+
+    function importBackupData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && typeof imported === 'object') {
+            appState = { ...appState, ...imported };
+            saveState();
+            loadState();
+            renderLibrary();
+            renderCaseView();
+            showToast('備份資料已成功還原！');
+          } else {
+            showToast('檔案格式不正確', 'error');
+          }
+        } catch (err) {
+          showToast('讀取備份檔失敗，請確認檔案是否損毀', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function confirmResetDemo() {
+      localStorage.removeItem(STORAGE_KEY);
+      appState = {
+        therapist: { name: '', role: '職能治療師', org: '', contact: '' },
+        cases: [],
+        activeCaseId: null,
+        customExercises: [],
+        filterSetting: '全部場域',
+        filterCategory: '全部分類'
+      };
+      loadState();
+      loadDemoCaseAndGo();
+      showToast('已重置並重新載入示範資料');
+    }
+
+    // 12. 通用工具函式（Modal、剪貼簿、Toast、XSS防護）
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+    }
+
+    function copyToClipboard(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || '已複製到剪貼簿');
+      } catch (err) {
+        showToast('複製失敗，請手動選取複製', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'error' ? 'bg-red-700 text-white' : 'bg-ink-900 text-white';
+      toast.className = `${bgClass} px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2 transition-all duration-300 opacity-0 translate-y-2`;
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full ${type === 'error' ? 'bg-red-300' : 'bg-sage-200'}"></span><span>${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+      });
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // 啟動初始化
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderLibrary();
+      renderTips();
+      navigateTo('home');
+    });
+  </script>
+</body>
+</html>
